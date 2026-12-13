@@ -1,6 +1,47 @@
 # Linux Agent
 
-**Learn once. Execute repeatedly.** A Linux automation research prototype with persistent executable memory. Instead of repeatedly asking a model to solve the same problem, reuse tested Python tools.
+**Tell Linux what to do. Let the agent learn how to do it.**
+
+Linux Agent is a terminal AI assistant, similar in spirit to Claude Code, but focused on operating Linux. Describe a task in natural language and the agent executes it instead of just explaining which commands to run.
+
+```bash
+linux-agent "Проверь свободное место на всех дисках"
+linux-agent "Проверь оперативную память"
+linux-agent "Проверь температуру процессора"
+```
+
+## Learn once. Execute repeatedly.
+
+The idea is simple:
+
+- **Already learned?** Run the saved Python tool directly. No model inference, no extra tokens.
+- **New task?** The goal is for the agent to write a reusable tool, test it, execute it and save it for next time.
+- **Made a mistake?** Keep a short lesson so the agent can avoid repeating it.
+
+Over time, the agent should need the AI less often as its library of tools grows. This is self-learning through executable memory, not retraining the neural network.
+
+### A real example
+
+Ask for CPU temperature twice:
+
+```bash
+linux-agent "Проверь температуру процессора"
+linux-agent "Проверь температуру процессора"
+```
+
+In the tested predecessor, the first request generated a Python conversion function and passed three tests in about 3 seconds. The second request reused the saved function without calling the model.
+
+**Current status:** disk and RAM tools already run directly. CPU temperature demonstrates automatic generation and reuse of a Python conversion function; sensor collection is built in. Automatic tool creation for arbitrary new tasks and universal natural-language routing are still in development. General Linux commands are available in experimental shell mode (see below). The currently supported direct command patterns are in Russian.
+
+## Memory
+
+```text
+~/linux-agent/
+  AGENTS.md       General rules
+  tools/          Reusable Python programs
+  instructions/   Short step-by-step recipes
+  errors/         Lessons from observed mistakes
+```
 
 ## Install
 
@@ -61,42 +102,6 @@ linux-agent "Проверь температуру процессора"
 
 Use a model available to your account supporting streaming Chat Completions and the request parameters. Other compatible providers use their own URL, model and key. Never commit API keys. Remote providers may charge and receive task text, selected memory and terminal output. Non-compatible native APIs need adapters. Alternative backends are configurable but not integration-tested yet.
 
-## Quick experiment
-
-```bash
-linux-agent "Проверь свободное место на всех дисках"
-linux-agent "Проверь оперативную память"
-linux-agent "Проверь температуру процессора"
-linux-agent "Проверь температуру процессора"
-cat ~/linux-agent/tools/cpu_temperature.py
-```
-
-Disk and RAM tools are built in and need no model. Temperature synthesis generates a conversion function, validates restricted Python syntax and three independent fixtures, then saves it. Subsequent invocations reuse it without inference. The host runner collects actual hwmon sensor readings; the model generates the conversion function only. Missing sensors are reported. These Russian command patterns are explicitly routed today.
-
-## Memory architecture
-
-```text
-~/linux-agent/
-  AGENTS.md           optional general rules
-  instructions/      short reusable procedures
-  errors/            observed runner errors and prevention
-  tools/             reusable Python code
-  generated-attempts/ rejected and accepted synthesis responses
-  YYYYMMDD-HHMMSS/    experimental shell scripts and logs
-```
-
-Memory selection examines filenames first, then reads selected documents. The temperature workflow saves a procedure. Generic instruction promotion is disabled pending independent verification. Memory is advisory, not a security boundary.
-
-## Procedural learning
-
-1. Route known tasks to executable tools.
-2. For the supported synthesis task, generate Python source.
-3. Extract the function, validate its AST, and test known answers.
-4. Save passing candidates and retain rejected responses for debugging.
-5. Reuse the saved function with fresh data.
-
-This is external executable memory, not weight training, LoRA or fine-tuning. The distinguishing design goal is to reduce repeated inference by turning useful behavior into tested code. No claim of unprecedented scientific novelty is made.
-
 ## Experimental general shell mode
 
 Unknown tasks are rejected by default. On an isolated disposable test machine:
@@ -107,17 +112,9 @@ LINUX_AGENT_ALLOW_SHELL=1 linux-agent "Покажи версию ядра Linux"
 
 The model generates Bash, the runner checks syntax, executes commands, feeds output back and retries within a bounded loop. **Not sandboxed:** arbitrary commands run with your user's permissions, including existing noninteractive sudo permissions. Do not run as root, grant broad NOPASSWD access or use production systems or sensitive data. Exit code zero does not establish task success. Logs may contain secrets. Restricted temperature AST validation is not a general-purpose sandbox.
 
-## Experimental evidence
+## Development
 
-The predecessor was tested on Xeon E5-2697 v4 / RTX 3050 with Qwen3-Coder-30B-A3B-Instruct Q4_K_M. Disk and RAM tools ran without inference. Temperature conversion synthesis passed three fixtures in approximately three seconds; reuse occurred within the same logged second. Eight offline tests passed in the predecessor. These are individual observations, not a general benchmark. This portable adaptation requires its own integration tests.
-
-## Roadmap
-
-- General parameterized tool generation and registration.
-- Independent task verification before promotion.
-- Isolation, resource limits and permission controls.
-- Reliable relevance filtering and memory deduplication.
-- Cross-provider tests and reproducible benchmarks.
+The goal is a model-independent Linux agent that gradually turns new tasks into verified, parameterized programs. General tool synthesis, independent verification, isolation and cross-provider integration tests are next steps.
 
 Run offline tests: `python3 -m unittest -v test_agent`.
 
