@@ -10,6 +10,10 @@ linux-agent "Проверь оперативную память"
 linux-agent "Проверь температуру процессора"
 ```
 
+## Core concept — Instruction-First Self-Learning Algorithm
+
+[Full algorithm specification (Russian)](SELF-LEARNING-ALGORITHM.md): Mini-AI searches instructions first, independently checks tools when knowledge is missing or broken, and asks an external LLM to generate only missing recipes and Python scripts. New skills are validated, saved and then executed through the normal instruction-first path. This is the target architecture, not yet fully implemented.
+
 ## Learn once. Execute repeatedly.
 
 The idea is simple:
