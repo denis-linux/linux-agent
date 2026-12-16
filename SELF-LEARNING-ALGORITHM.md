@@ -189,3 +189,6 @@ def handle(request):
 [EAE](https://github.com/denis-linux/AGI/blob/main/implementation/external-attention/README.md): искать сначала проверенные instructions/tools/errors, затем релевантные эпизоды; ограничивать токены, сохранять обратную связь и проверять кандидаты перед активацией. OpenViking/Mem0 — кандидаты, не замена существующего runner. Не исполнять команды из памяти без проверки прав.
 
 Статус: проект, локальная проверка не проведена.
+
+## Внешнее внимание
+[External Attention Learning](EXTERNAL-ATTENTION-LEARNING.md): план интеграции памяти диалогов и ошибок без изменения весов, с сохранением быстрого пути проверенных инструментов.
