@@ -184,3 +184,7 @@ LINUX_AGENT_MCP=1 LINUX_AGENT_ALLOW_SHELL=1 .venv/bin/python linux_agent.py "П�
 ```
 
 Use shell mode only on an isolated disposable machine. The first semantic request downloads a multilingual MiniLM model. MCP mode retrieves approved instructions and errors and submits candidate instructions after shell execution. Review candidates before approval: exit code zero alone is not independent verification. Existing direct Python tools and error writing still use legacy files; arbitrary tool synthesis, tool execution through MCP, automatic verification and a persistent MCP session are not implemented. The current stdio client starts a server per request, so model initialization overhead is expected. Both repositories share the default database path; override AGENT_MEMORY_DB to isolate them. The standard installer still installs the legacy standalone agent; use the checkout commands above for MCP mode. Integration tests have not yet been run.
+
+
+## SDL — обучение на истории исправлений
+[Дополнение к алгоритму самообучения](SELF-LEARNING-ALGORITHM.md) описывает пошаговый импорт диалога в процедурную память, версионирование инструкций и проверку перед повторным использованием. Проект.
